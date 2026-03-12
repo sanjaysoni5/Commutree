@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;700&display=swap" rel="stylesheet">
   <title>CommuTree — છેડા કુટુંબ</title>
   <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   background: linear-gradient(135deg, #fffde7, #fff8e1);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
   display: flex; flex-direction: column; align-items: center;
   padding: 20px; min-height: 100vh;
 }
@@ -67,12 +68,13 @@ body {
   text-align: center; padding: 28px 20px 8px;
 }
 .shri {
+  font-family: 'Noto Sans Gujarati', serif;
   font-size: 20px; color: #b71c1c;
   font-weight: 700; letter-spacing: 2px;
   margin-bottom: 2px;
 }
 .family-name {
-  font-family: 'Georgia', serif;
+  font-family: 'Noto Sans Gujarati', 'Georgia', serif;
   font-size: 26px; color: #b71c1c;
   letter-spacing: 1px;
 }
@@ -231,47 +233,47 @@ const FAMILY_DATA = {
   tagline: "4 Generations \u00B7 30 Members",
   members: [
     // === GENERATION 0: Founders ===
-    { id: "karsan", name: "Karsan", surname: "Chheda", gender: "male", generation: 0, photo: null, parentIds: [], spouseId: "jamnaben", isMarriedIn: false },
-    { id: "jamnaben", name: "Jamnaben", surname: "Chheda", gender: "female", generation: 0, photo: null, parentIds: [], spouseId: "karsan", isMarriedIn: false },
+    { id: "karsan", name: "Karsan", surname: "Chheda", gender: "male", generation: 0, photo: "photos/karsan.png", parentIds: [], spouseId: "jamnaben", isMarriedIn: false },
+    { id: "jamnaben", name: "Jamnaben", surname: "Chheda", gender: "female", generation: 0, photo: "photos/jamnaben.png", parentIds: [], spouseId: "karsan", isMarriedIn: false },
 
     // === GENERATION 1: Children of Karsan & Jamnaben ===
-    { id: "daiben", name: "Daiben", surname: "Nisar", gender: "female", generation: 1, photo: null, parentIds: ["karsan", "jamnaben"], spouseId: "jivraj", isMarriedIn: false },
-    { id: "jivraj", name: "Jivraj", surname: "Nisar", gender: "male", generation: 1, photo: null, parentIds: [], spouseId: "daiben", isMarriedIn: true },
-    { id: "lalji", name: "Lalji", surname: "Chheda", gender: "male", generation: 1, photo: null, parentIds: ["karsan", "jamnaben"], spouseId: "maniben", isMarriedIn: false },
-    { id: "maniben", name: "Maniben", surname: "Chheda", gender: "female", generation: 1, photo: null, parentIds: [], spouseId: "lalji", isMarriedIn: true },
+    { id: "daiben", name: "Daiben", surname: "Nisar", gender: "female", generation: 1, photo: "photos/daiben.png", parentIds: ["karsan", "jamnaben"], spouseId: "jivraj", isMarriedIn: false },
+    { id: "jivraj", name: "Jivraj", surname: "Nisar", gender: "male", generation: 1, photo: "photos/jivraj.png", parentIds: [], spouseId: "daiben", isMarriedIn: true },
+    { id: "lalji", name: "Lalji", surname: "Chheda", gender: "male", generation: 1, photo: "photos/lalji.png", parentIds: ["karsan", "jamnaben"], spouseId: "maniben", isMarriedIn: false },
+    { id: "maniben", name: "Maniben", surname: "Chheda", gender: "female", generation: 1, photo: "photos/maniben.png", parentIds: [], spouseId: "lalji", isMarriedIn: true },
 
     // === GENERATION 2: Children of Jivraj & Daiben Nisar ===
-    { id: "narendra", name: "Narendra", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
-    { id: "rekha", name: "Rekha", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
-    { id: "chetana", name: "Chetana", surname: "Gada", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: "paresh", isMarriedIn: false },
-    { id: "paresh", name: "Paresh", surname: "Gada", gender: "male", generation: 2, photo: null, parentIds: [], spouseId: "chetana", isMarriedIn: true },
-    { id: "deepak", name: "Deepak", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
-    { id: "bhavna", name: "Bhavna", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
-    { id: "atul", name: "Atul", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
-    { id: "bhavini", name: "Bhavini", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "narendra", name: "Narendra", surname: "Nisar", gender: "male", generation: 2, photo: "photos/narendra.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "rekha", name: "Rekha", surname: "Nisar", gender: "female", generation: 2, photo: "photos/rekha.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "chetana", name: "Chetana", surname: "Gada", gender: "female", generation: 2, photo: "photos/chetana.png", parentIds: ["jivraj", "daiben"], spouseId: "paresh", isMarriedIn: false },
+    { id: "paresh", name: "Paresh", surname: "Gada", gender: "male", generation: 2, photo: "photos/paresh.png", parentIds: [], spouseId: "chetana", isMarriedIn: true },
+    { id: "deepak", name: "Deepak", surname: "Nisar", gender: "male", generation: 2, photo: "photos/deepak.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "bhavna", name: "Bhavna", surname: "Nisar", gender: "female", generation: 2, photo: "photos/bhavna.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "atul", name: "Atul", surname: "Nisar", gender: "male", generation: 2, photo: "photos/atul.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "bhavini", name: "Bhavini", surname: "Nisar", gender: "female", generation: 2, photo: "photos/bhavini.png", parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
 
     // === GENERATION 2: Children of Lalji & Maniben Chheda ===
-    { id: "nitin", name: "Nitin", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
-    { id: "neeta", name: "Neeta", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
-    { id: "sandip", name: "Sandip", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
-    { id: "minal", name: "Minal", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
-    { id: "amit", name: "Amit", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
-    { id: "dhruti", name: "Dhruti", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "nitin", name: "Nitin", surname: "Chheda", gender: "male", generation: 2, photo: "photos/nitin.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "neeta", name: "Neeta", surname: "Chheda", gender: "female", generation: 2, photo: "photos/neeta.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "sandip", name: "Sandip", surname: "Chheda", gender: "male", generation: 2, photo: "photos/sandip.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "minal", name: "Minal", surname: "Chheda", gender: "female", generation: 2, photo: "photos/minal.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "amit", name: "Amit", surname: "Chheda", gender: "male", generation: 2, photo: "photos/amit.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "dhruti", name: "Dhruti", surname: "Chheda", gender: "female", generation: 2, photo: "photos/dhruti.png", parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
 
     // === GENERATION 3: Grandchildren ===
-    { id: "ajit", name: "Ajit", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["narendra"], spouseId: null, isMarriedIn: false },
-    { id: "maitri", name: "Maitri", surname: "Gada", gender: "female", generation: 3, photo: null, parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
-    { id: "bhavya", name: "Bhavya", surname: "Gada", gender: "female", generation: 3, photo: null, parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
-    { id: "harshi", name: "Harshi", surname: "Nisar", gender: "female", generation: 3, photo: null, parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
-    { id: "labdhi", name: "Labdhi", surname: "Nisar", gender: "female", generation: 3, photo: null, parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
-    { id: "tirth", name: "Tirth", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["atul"], spouseId: null, isMarriedIn: false },
-    { id: "dhven", name: "Dhven", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["atul"], spouseId: null, isMarriedIn: false },
-    { id: "preksha", name: "Preksha", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
-    { id: "aarav", name: "Aarav", surname: "Chheda", gender: "male", generation: 3, photo: null, parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
-    { id: "yukti", name: "Yukti", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
-    { id: "aadhya", name: "Aadhya", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
-    { id: "dirgh", name: "Dirgh", surname: "Chheda", gender: "male", generation: 3, photo: null, parentIds: ["amit"], spouseId: null, isMarriedIn: false },
-    { id: "rasva", name: "Rasva", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["amit"], spouseId: null, isMarriedIn: false },
+    { id: "ajit", name: "Ajit", surname: "Nisar", gender: "male", generation: 3, photo: "photos/ajit.png", parentIds: ["narendra"], spouseId: null, isMarriedIn: false },
+    { id: "maitri", name: "Maitri", surname: "Gada", gender: "female", generation: 3, photo: "photos/maitri.png", parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
+    { id: "bhavya", name: "Bhavya", surname: "Gada", gender: "female", generation: 3, photo: "photos/bhavya.png", parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
+    { id: "harshi", name: "Harshi", surname: "Nisar", gender: "female", generation: 3, photo: "photos/harshi.png", parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
+    { id: "labdhi", name: "Labdhi", surname: "Nisar", gender: "female", generation: 3, photo: "photos/labdhi.png", parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
+    { id: "tirth", name: "Tirth", surname: "Nisar", gender: "male", generation: 3, photo: "photos/tirth.png", parentIds: ["atul"], spouseId: null, isMarriedIn: false },
+    { id: "dhven", name: "Dhven", surname: "Nisar", gender: "male", generation: 3, photo: "photos/dhven.png", parentIds: ["atul"], spouseId: null, isMarriedIn: false },
+    { id: "preksha", name: "Preksha", surname: "Chheda", gender: "female", generation: 3, photo: "photos/preksha.png", parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
+    { id: "aarav", name: "Aarav", surname: "Chheda", gender: "male", generation: 3, photo: "photos/aarav.png", parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
+    { id: "yukti", name: "Yukti", surname: "Chheda", gender: "female", generation: 3, photo: "photos/yukti.png", parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
+    { id: "aadhya", name: "Aadhya", surname: "Chheda", gender: "female", generation: 3, photo: "photos/aadhya.png", parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
+    { id: "dirgh", name: "Dirgh", surname: "Chheda", gender: "male", generation: 3, photo: "photos/dirgh.png", parentIds: ["amit"], spouseId: null, isMarriedIn: false },
+    { id: "rasva", name: "Rasva", surname: "Chheda", gender: "female", generation: 3, photo: "photos/rasva.png", parentIds: ["amit"], spouseId: null, isMarriedIn: false },
   ],
   ctaCount: 3,
 };
@@ -292,17 +294,17 @@ const THEME = {
   <div class="corner-bottom-left"></div>
   <div class="corner-bottom-right"></div>
   <div id="tree-title">
-    <div class="shri">\u0AB6\u0ACD\u0AB0\u0AC0</div>
-    <h1 class="family-name">\u0A9B\u0AC7\u0AA1\u0ABE \u0A95\u0AC1\u0A9F\u0AC1\u0A82\u0AAC</h1>
-    <p class="tagline">Chheda Kutumb &middot; \u0AB5\u0A82\u0AB6 \u0AB5\u0AC3\u0A95\u0ACD\u0AB7</p>
+    <div class="shri">શ્રી</div>
+    <h1 class="family-name">છેડા કુટુંબ</h1>
+    <p class="tagline">Chheda Kutumb &middot; વંશ વૃક્ષ</p>
   </div>
   <div id="tree-canvas">
     <!-- JS will populate this -->
   </div>
   <div id="cta-bar">
-    <strong>3 \u0AB8\u0AAC\u0A82\u0AA7\u0AC0\u0A93</strong> \u0A9C\u0ACB\u0AA1\u0ABE\u0AAF\u0ABE \u0AA8\u0AA5\u0AC0 &mdash; invite them to complete your family story
+    <strong>3 સબંધીઓ</strong> જોડાયા નથી &mdash; invite them to complete your family story
   </div>
-  <div id="brand">\u0AB5\u0A82\u0AB6 \u0AB5\u0AC3\u0A95\u0ACD\u0AB7 &middot; COMMUTREE</div>
+  <div id="brand">વંશ વૃક્ષ &middot; COMMUTREE</div>
 </div>
 <div id="actions">
   <button onclick="downloadSquare()">Download Square</button>
