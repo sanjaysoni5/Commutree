@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CommuTree — છેડા કુટુંબ</title>
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #fffde7, #fff8e1);
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px; min-height: 100vh;
+}
+#portrait-wrapper {
+  background: linear-gradient(145deg, #fffde7, #fff8e1);
+  border-radius: 4px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+  overflow: hidden;
+  max-width: 560px;
+  position: relative;
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(
+    45deg,
+    #b71c1c 0px, #b71c1c 4px,
+    #ff8f00 4px, #ff8f00 8px,
+    #d4af37 8px, #d4af37 12px
+  ) 6;
+}
+/* Corner ornaments */
+#portrait-wrapper::before,
+#portrait-wrapper::after {
+  content: '';
+  position: absolute;
+  width: 24px; height: 24px;
+  border-color: #b71c1c;
+  border-style: solid;
+  z-index: 5;
+  pointer-events: none;
+}
+#portrait-wrapper::before {
+  top: 6px; left: 6px;
+  border-width: 3px 0 0 3px;
+}
+#portrait-wrapper::after {
+  top: 6px; right: 6px;
+  border-width: 3px 3px 0 0;
+}
+.corner-bottom-left,
+.corner-bottom-right {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-color: #b71c1c;
+  border-style: solid;
+  z-index: 5;
+  pointer-events: none;
+}
+.corner-bottom-left {
+  bottom: 6px; left: 6px;
+  border-width: 0 0 3px 3px;
+}
+.corner-bottom-right {
+  bottom: 6px; right: 6px;
+  border-width: 0 3px 3px 0;
+}
+#tree-title {
+  text-align: center; padding: 28px 20px 8px;
+}
+.shri {
+  font-size: 20px; color: #b71c1c;
+  font-weight: 700; letter-spacing: 2px;
+  margin-bottom: 2px;
+}
+.family-name {
+  font-family: 'Georgia', serif;
+  font-size: 26px; color: #b71c1c;
+  letter-spacing: 1px;
+}
+.tagline {
+  font-size: 12px; color: #e65100; margin-top: 4px;
+}
+#tree-canvas {
+  position: relative;
+  width: 520px;
+  margin: 0 auto;
+  padding: 16px 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Generation rows */
+.gen-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  position: relative;
+}
+/* Bracket connector group */
+.bracket-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bracket-stem {
+  width: 2px;
+  background: #d7ccc8;
+  pointer-events: none;
+}
+.bracket-line {
+  border-left: 2px solid #d7ccc8;
+  border-right: 2px solid #d7ccc8;
+  border-bottom: 2px solid #d7ccc8;
+  border-radius: 0 0 8px 8px;
+  pointer-events: none;
+}
+.bracket-drops {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  pointer-events: none;
+}
+.bracket-drop {
+  width: 2px;
+  background: #d7ccc8;
+}
+/* Member node */
+.member {
+  display: flex; flex-direction: column; align-items: center;
+  z-index: 2; cursor: default;
+  position: relative;
+}
+.member-circle {
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700;
+  border: 2px solid #b71c1c;
+  box-shadow: 0 2px 8px rgba(183,28,28,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+.member:hover .member-circle {
+  transform: scale(1.15);
+  box-shadow: 0 4px 16px rgba(183,28,28,0.3);
+}
+.member-circle.male { background: linear-gradient(135deg, #e65100, #ff8f00); }
+.member-circle.female { background: linear-gradient(135deg, #c62828, #e91e63); }
+.member-name {
+  font-size: 7px; color: #8d6e63; margin-top: 2px;
+  white-space: nowrap; text-align: center;
+}
+.gen-0 .member-circle { width: 52px; height: 52px; font-size: 13px; }
+.gen-1 .member-circle { width: 40px; height: 40px; font-size: 10px; }
+.gen-2 .member-circle { width: 30px; height: 30px; font-size: 8px; }
+.gen-3 .member-circle { width: 24px; height: 24px; font-size: 7px; }
+.gen-0 .member-name { font-size: 10px; }
+.gen-1 .member-name { font-size: 9px; }
+.gen-2 .member-name { font-size: 8px; }
+.gen-3 .member-name { font-size: 7px; }
+.tooltip {
+  position: absolute; background: #b71c1c; color: #fff;
+  padding: 4px 10px; border-radius: 6px; font-size: 11px;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  z-index: 10; top: -6px; left: 50%;
+  transform: translate(-50%, -100%);
+}
+.member:hover .tooltip { opacity: 1; }
+.couple-heart {
+  color: #b71c1c; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; line-height: 1;
+  margin: 0 2px;
+}
+.couple-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.branch-spacer {
+  flex-shrink: 0;
+}
+.children-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.parent-group-spacer {
+  flex-shrink: 0;
+}
+#cta-bar {
+  text-align: center; padding: 14px 20px;
+  font-size: 13px; color: #8d6e63;
+  background: rgba(255,248,225,0.7);
+  border-top: 1px solid #d7ccc8;
+}
+#cta-bar strong { color: #b71c1c; }
+#brand {
+  text-align: center; padding: 8px;
+  font-size: 10px; color: #bcaaa4;
+  letter-spacing: 2px;
+}
+#actions {
+  display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;
+  justify-content: center;
+}
+#actions button {
+  padding: 10px 20px; border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+#actions button:active { transform: scale(0.97); }
+#actions button:nth-child(1) { background: #e65100; color: #fff; }
+#actions button:nth-child(2) { background: #b71c1c; color: #fff; }
+#actions button:nth-child(3) { background: #25D366; color: #fff; }
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #b71c1c; color: #fff; padding: 12px 24px;
+  border-radius: 8px; font-size: 13px; z-index: 100;
+  opacity: 0; transition: opacity 0.3s;
+}
+.toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<script>
+const FAMILY_DATA = {
+  familyName: "Chheda",
+  familyNameGujarati: "\u0A9B\u0AC7\u0AA1\u0ABE \u0A95\u0AC1\u0A9F\u0AC1\u0A82\u0AAC",
+  tagline: "4 Generations \u00B7 30 Members",
+  members: [
+    // === GENERATION 0: Founders ===
+    { id: "karsan", name: "Karsan", surname: "Chheda", gender: "male", generation: 0, photo: null, parentIds: [], spouseId: "jamnaben", isMarriedIn: false },
+    { id: "jamnaben", name: "Jamnaben", surname: "Chheda", gender: "female", generation: 0, photo: null, parentIds: [], spouseId: "karsan", isMarriedIn: false },
+
+    // === GENERATION 1: Children of Karsan & Jamnaben ===
+    { id: "daiben", name: "Daiben", surname: "Nisar", gender: "female", generation: 1, photo: null, parentIds: ["karsan", "jamnaben"], spouseId: "jivraj", isMarriedIn: false },
+    { id: "jivraj", name: "Jivraj", surname: "Nisar", gender: "male", generation: 1, photo: null, parentIds: [], spouseId: "daiben", isMarriedIn: true },
+    { id: "lalji", name: "Lalji", surname: "Chheda", gender: "male", generation: 1, photo: null, parentIds: ["karsan", "jamnaben"], spouseId: "maniben", isMarriedIn: false },
+    { id: "maniben", name: "Maniben", surname: "Chheda", gender: "female", generation: 1, photo: null, parentIds: [], spouseId: "lalji", isMarriedIn: true },
+
+    // === GENERATION 2: Children of Jivraj & Daiben Nisar ===
+    { id: "narendra", name: "Narendra", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "rekha", name: "Rekha", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "chetana", name: "Chetana", surname: "Gada", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: "paresh", isMarriedIn: false },
+    { id: "paresh", name: "Paresh", surname: "Gada", gender: "male", generation: 2, photo: null, parentIds: [], spouseId: "chetana", isMarriedIn: true },
+    { id: "deepak", name: "Deepak", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "bhavna", name: "Bhavna", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "atul", name: "Atul", surname: "Nisar", gender: "male", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+    { id: "bhavini", name: "Bhavini", surname: "Nisar", gender: "female", generation: 2, photo: null, parentIds: ["jivraj", "daiben"], spouseId: null, isMarriedIn: false },
+
+    // === GENERATION 2: Children of Lalji & Maniben Chheda ===
+    { id: "nitin", name: "Nitin", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "neeta", name: "Neeta", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "sandip", name: "Sandip", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "minal", name: "Minal", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "amit", name: "Amit", surname: "Chheda", gender: "male", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+    { id: "dhruti", name: "Dhruti", surname: "Chheda", gender: "female", generation: 2, photo: null, parentIds: ["lalji", "maniben"], spouseId: null, isMarriedIn: false },
+
+    // === GENERATION 3: Grandchildren ===
+    { id: "ajit", name: "Ajit", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["narendra"], spouseId: null, isMarriedIn: false },
+    { id: "maitri", name: "Maitri", surname: "Gada", gender: "female", generation: 3, photo: null, parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
+    { id: "bhavya", name: "Bhavya", surname: "Gada", gender: "female", generation: 3, photo: null, parentIds: ["paresh", "chetana"], spouseId: null, isMarriedIn: false },
+    { id: "harshi", name: "Harshi", surname: "Nisar", gender: "female", generation: 3, photo: null, parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
+    { id: "labdhi", name: "Labdhi", surname: "Nisar", gender: "female", generation: 3, photo: null, parentIds: ["deepak"], spouseId: null, isMarriedIn: false },
+    { id: "tirth", name: "Tirth", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["atul"], spouseId: null, isMarriedIn: false },
+    { id: "dhven", name: "Dhven", surname: "Nisar", gender: "male", generation: 3, photo: null, parentIds: ["atul"], spouseId: null, isMarriedIn: false },
+    { id: "preksha", name: "Preksha", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
+    { id: "aarav", name: "Aarav", surname: "Chheda", gender: "male", generation: 3, photo: null, parentIds: ["nitin"], spouseId: null, isMarriedIn: false },
+    { id: "yukti", name: "Yukti", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
+    { id: "aadhya", name: "Aadhya", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["sandip"], spouseId: null, isMarriedIn: false },
+    { id: "dirgh", name: "Dirgh", surname: "Chheda", gender: "male", generation: 3, photo: null, parentIds: ["amit"], spouseId: null, isMarriedIn: false },
+    { id: "rasva", name: "Rasva", surname: "Chheda", gender: "female", generation: 3, photo: null, parentIds: ["amit"], spouseId: null, isMarriedIn: false },
+  ],
+  ctaCount: 3,
+};
+
+const THEME = {
+  bg: ['#fffde7', '#fff8e1'],
+  male: { gradient: ['#e65100', '#ff8f00'], border: '#b71c1c' },
+  female: { gradient: ['#c62828', '#e91e63'], border: '#b71c1c' },
+  text: { primary: '#b71c1c', secondary: '#e65100', muted: '#bcaaa4' },
+  connector: '#d7ccc8',
+  accent: '#b71c1c',
+  fontFamily: "'Georgia', serif",
+  fontFamilyBody: "system-ui, -apple-system, sans-serif",
+};
+</script>
+
+<div id="portrait-wrapper">
+  <div class="corner-bottom-left"></div>
+  <div class="corner-bottom-right"></div>
+  <div id="tree-title">
+    <div class="shri">\u0AB6\u0ACD\u0AB0\u0AC0</div>
+    <h1 class="family-name">\u0A9B\u0AC7\u0AA1\u0ABE \u0A95\u0AC1\u0A9F\u0AC1\u0A82\u0AAC</h1>
+    <p class="tagline">Chheda Kutumb &middot; \u0AB5\u0A82\u0AB6 \u0AB5\u0AC3\u0A95\u0ACD\u0AB7</p>
+  </div>
+  <div id="tree-canvas">
+    <!-- JS will populate this -->
+  </div>
+  <div id="cta-bar">
+    <strong>3 \u0AB8\u0AAC\u0A82\u0AA7\u0AC0\u0A93</strong> \u0A9C\u0ACB\u0AA1\u0ABE\u0AAF\u0ABE \u0AA8\u0AA5\u0AC0 &mdash; invite them to complete your family story
+  </div>
+  <div id="brand">\u0AB5\u0A82\u0AB6 \u0AB5\u0AC3\u0A95\u0ACD\u0AB7 &middot; COMMUTREE</div>
+</div>
+<div id="actions">
+  <button onclick="downloadSquare()">Download Square</button>
+  <button onclick="downloadPortrait()">Download Portrait</button>
+  <button onclick="shareWhatsApp()">Share on WhatsApp</button>
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+// === Top-Down Tree Layout Engine ===
+(function() {
+  const canvas = document.getElementById('tree-canvas');
+  const memberMap = {};
+  FAMILY_DATA.members.forEach(m => memberMap[m.id] = m);
+
+  const nisarIds = new Set(['daiben', 'jivraj']);
+  const chhedaIds = new Set(['lalji', 'maniben']);
+
+  function getBranch(member) {
+    if (member.generation === 0) return 'root';
+    if (member.isMarriedIn) return getBranch(memberMap[member.spouseId]);
+    if (nisarIds.has(member.id)) return 'nisar';
+    if (chhedaIds.has(member.id)) return 'chheda';
+    const parent = memberMap[member.parentIds[0]];
+    if (parent) return getBranch(parent);
+    return 'unknown';
+  }
+
+  // Group members by generation
+  const generations = [[], [], [], []];
+  FAMILY_DATA.members.forEach(m => {
+    if (generations[m.generation]) generations[m.generation].push(m);
+  });
+
+  // Helper: create a member circle DOM node
+  function createMemberNode(member, genClass) {
+    const div = document.createElement('div');
+    div.className = `member ${genClass}`;
+    div.style.margin = genClass === 'gen-3' ? '0 2px' : genClass === 'gen-2' ? '0 3px' : '0 4px';
+
+    const initials = member.name[0] + member.surname[0];
+    const circle = document.createElement('div');
+    circle.className = `member-circle ${member.gender}`;
+
+    if (member.photo) {
+      circle.style.backgroundImage = `url(${member.photo})`;
+      circle.style.backgroundSize = 'cover';
+      circle.style.backgroundPosition = 'center';
+    } else {
+      circle.textContent = initials;
+    }
+
+    const name = document.createElement('div');
+    name.className = 'member-name';
+    name.textContent = member.name;
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.textContent = `${member.name} ${member.surname}`;
+
+    div.appendChild(tooltip);
+    div.appendChild(circle);
+    div.appendChild(name);
+    return div;
+  }
+
+  // Helper: create a heart element
+  function createHeart(size) {
+    const heart = document.createElement('div');
+    heart.className = 'couple-heart';
+    heart.style.fontSize = size + 'px';
+    heart.textContent = '\u2665';
+    return heart;
+  }
+
+  // Helper: create a bracket connector (vertical stem + horizontal bracket + vertical drops)
+  function createBracket(childCount, bracketWidth, stemHeight, bracketHeight, dropHeight) {
+    const group = document.createElement('div');
+    group.className = 'bracket-group';
+
+    // Vertical stem down from parent
+    const stem = document.createElement('div');
+    stem.className = 'bracket-stem';
+    stem.style.height = stemHeight + 'px';
+    group.appendChild(stem);
+
+    if (childCount > 1) {
+      // Horizontal bracket line
+      const bracket = document.createElement('div');
+      bracket.className = 'bracket-line';
+      bracket.style.width = bracketWidth + 'px';
+      bracket.style.height = bracketHeight + 'px';
+      group.appendChild(bracket);
+
+      // Drop lines for each child
+      const drops = document.createElement('div');
+      drops.className = 'bracket-drops';
+      drops.style.width = bracketWidth + 'px';
+      for (let i = 0; i < childCount; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'bracket-drop';
+        drop.style.height = dropHeight + 'px';
+        drops.appendChild(drop);
+      }
+      group.appendChild(drops);
+    } else {
+      // Single child: just extend the stem
+      const extraStem = document.createElement('div');
+      extraStem.className = 'bracket-stem';
+      extraStem.style.height = (bracketHeight + dropHeight) + 'px';
+      group.appendChild(extraStem);
+    }
+
+    return group;
+  }
+
+  // ===== GEN 0: Founders =====
+  const gen0Row = document.createElement('div');
+  gen0Row.className = 'gen-row';
+  gen0Row.style.marginBottom = '0';
+
+  const foundersGroup = document.createElement('div');
+  foundersGroup.className = 'couple-group';
+
+  const karsan = memberMap['karsan'];
+  const jamnaben = memberMap['jamnaben'];
+  foundersGroup.appendChild(createMemberNode(karsan, 'gen-0'));
+  foundersGroup.appendChild(createHeart(14));
+  foundersGroup.appendChild(createMemberNode(jamnaben, 'gen-0'));
+
+  gen0Row.appendChild(foundersGroup);
+  canvas.appendChild(gen0Row);
+
+  // ===== Bracket from Gen 0 to Gen 1 =====
+  // Two children (Daiben, Lalji) — the blood children
+  const gen0Bracket = createBracket(2, 180, 10, 8, 10);
+  canvas.appendChild(gen0Bracket);
+
+  // ===== GEN 1: Two couples side by side =====
+  const gen1Row = document.createElement('div');
+  gen1Row.className = 'gen-row';
+  gen1Row.style.marginBottom = '0';
+  gen1Row.style.gap = '24px';
+
+  // Nisar couple: Jivraj + Daiben (Jivraj married in, Daiben is blood)
+  const nisarCouple = document.createElement('div');
+  nisarCouple.className = 'couple-group';
+  nisarCouple.appendChild(createMemberNode(memberMap['jivraj'], 'gen-1'));
+  nisarCouple.appendChild(createHeart(10));
+  nisarCouple.appendChild(createMemberNode(memberMap['daiben'], 'gen-1'));
+
+  // Chheda couple: Lalji + Maniben (Maniben married in)
+  const chhedaCouple = document.createElement('div');
+  chhedaCouple.className = 'couple-group';
+  chhedaCouple.appendChild(createMemberNode(memberMap['lalji'], 'gen-1'));
+  chhedaCouple.appendChild(createHeart(10));
+  chhedaCouple.appendChild(createMemberNode(memberMap['maniben'], 'gen-1'));
+
+  gen1Row.appendChild(nisarCouple);
+
+  // Spacer between branches
+  const gen1Spacer = document.createElement('div');
+  gen1Spacer.className = 'branch-spacer';
+  gen1Spacer.style.width = '30px';
+  gen1Row.appendChild(gen1Spacer);
+
+  gen1Row.appendChild(chhedaCouple);
+  canvas.appendChild(gen1Row);
+
+  // ===== Brackets from Gen 1 to Gen 2 =====
+  // Two separate brackets: one for Nisar children (8), one for Chheda children (6)
+  const gen1BracketRow = document.createElement('div');
+  gen1BracketRow.className = 'gen-row';
+  gen1BracketRow.style.gap = '24px';
+  gen1BracketRow.style.marginBottom = '0';
+
+  // Nisar branch: 8 children (narendra, rekha, chetana, paresh, deepak, bhavna, atul, bhavini)
+  const nisarChildren = FAMILY_DATA.members.filter(m =>
+    m.generation === 2 && getBranch(m) === 'nisar'
+  );
+  // Chheda branch: 6 children (nitin, neeta, sandip, minal, amit, dhruti)
+  const chhedaChildren = FAMILY_DATA.members.filter(m =>
+    m.generation === 2 && getBranch(m) === 'chheda'
+  );
+
+  const nisarBracket = createBracket(nisarChildren.length, nisarChildren.length * 36 - 4, 10, 8, 10);
+  const chhedaBracket = createBracket(chhedaChildren.length, chhedaChildren.length * 36 - 4, 10, 8, 10);
+
+  gen1BracketRow.appendChild(nisarBracket);
+
+  const bracketSpacer = document.createElement('div');
+  bracketSpacer.className = 'branch-spacer';
+  bracketSpacer.style.width = '30px';
+  gen1BracketRow.appendChild(bracketSpacer);
+
+  gen1BracketRow.appendChild(chhedaBracket);
+  canvas.appendChild(gen1BracketRow);
+
+  // ===== GEN 2: All children in a row =====
+  const gen2Row = document.createElement('div');
+  gen2Row.className = 'gen-row';
+  gen2Row.style.marginBottom = '0';
+
+  // Nisar children
+  nisarChildren.forEach(m => {
+    gen2Row.appendChild(createMemberNode(m, 'gen-2'));
+  });
+
+  // Spacer between branches
+  const gen2Spacer = document.createElement('div');
+  gen2Spacer.className = 'branch-spacer';
+  gen2Spacer.style.width = '20px';
+  gen2Row.appendChild(gen2Spacer);
+
+  // Chheda children
+  chhedaChildren.forEach(m => {
+    gen2Row.appendChild(createMemberNode(m, 'gen-2'));
+  });
+
+  canvas.appendChild(gen2Row);
+
+  // ===== Brackets from Gen 2 to Gen 3 =====
+  // Find which Gen 2 members have children
+  // Group Gen 3 by blood parent
+  const gen3Members = FAMILY_DATA.members.filter(m => m.generation === 3);
+  const gen3ByParent = {};
+  gen3Members.forEach(m => {
+    // Find the blood parent (non-married-in)
+    const bloodParentId = m.parentIds.find(pid => !memberMap[pid].isMarriedIn) || m.parentIds[0];
+    if (!gen3ByParent[bloodParentId]) gen3ByParent[bloodParentId] = [];
+    gen3ByParent[bloodParentId].push(m);
+  });
+
+  // Determine parent order matching the Gen 2 row
+  // Nisar parents with children: narendra(1), chetana/paresh(2), deepak(2), atul(2)
+  // Chheda parents with children: nitin(2), sandip(2), amit(2)
+  const nisarParentsWithKids = [];
+  const chhedaParentsWithKids = [];
+
+  nisarChildren.forEach(m => {
+    // Check if this member (or if married-in, the couple) has children
+    const parentId = m.isMarriedIn ? m.spouseId : m.id;
+    if (gen3ByParent[parentId] && !nisarParentsWithKids.find(p => p.id === parentId)) {
+      nisarParentsWithKids.push({ id: parentId, children: gen3ByParent[parentId] });
+    }
+    // Also check direct id for married-in parents
+    if (gen3ByParent[m.id] && !nisarParentsWithKids.find(p => p.id === m.id)) {
+      nisarParentsWithKids.push({ id: m.id, children: gen3ByParent[m.id] });
+    }
+  });
+
+  chhedaChildren.forEach(m => {
+    const parentId = m.isMarriedIn ? m.spouseId : m.id;
+    if (gen3ByParent[parentId] && !chhedaParentsWithKids.find(p => p.id === parentId)) {
+      chhedaParentsWithKids.push({ id: parentId, children: gen3ByParent[parentId] });
+    }
+    if (gen3ByParent[m.id] && !chhedaParentsWithKids.find(p => p.id === m.id)) {
+      chhedaParentsWithKids.push({ id: m.id, children: gen3ByParent[m.id] });
+    }
+  });
+
+  // Build bracket row for Gen 2 -> Gen 3
+  // We need small brackets under each parent that has children, with spacers between groups
+  const gen2BracketRow = document.createElement('div');
+  gen2BracketRow.className = 'gen-row';
+  gen2BracketRow.style.marginBottom = '0';
+  gen2BracketRow.style.alignItems = 'flex-start';
+
+  // Track which parent keys we have already rendered a bracket for
+  const bracketRendered = new Set();
+
+  function addMemberBracketOrSpacer(member, container, childWidth) {
+    const parentId = member.isMarriedIn ? member.spouseId : member.id;
+    // Check both parentId and member.id to find children
+    const kids = gen3ByParent[parentId] || gen3ByParent[member.id];
+    const key = kids ? (gen3ByParent[parentId] ? parentId : member.id) : null;
+
+    if (kids && kids.length > 0 && !bracketRendered.has(key)) {
+      bracketRendered.add(key);
+      const brW = Math.max(kids.length * (childWidth + 4) - 4, childWidth);
+      const bracket = createBracket(kids.length, brW, 8, 6, 8);
+      container.appendChild(bracket);
+    } else {
+      // Spacer to keep alignment (either no kids, or already rendered for spouse)
+      const spacer = document.createElement('div');
+      spacer.style.width = '36px';
+      spacer.style.flexShrink = '0';
+      container.appendChild(spacer);
+    }
+  }
+
+  nisarChildren.forEach(m => addMemberBracketOrSpacer(m, gen2BracketRow, 28));
+
+  const gen2bSpacer = document.createElement('div');
+  gen2bSpacer.className = 'branch-spacer';
+  gen2bSpacer.style.width = '20px';
+  gen2BracketRow.appendChild(gen2bSpacer);
+
+  chhedaChildren.forEach(m => addMemberBracketOrSpacer(m, gen2BracketRow, 28));
+
+  canvas.appendChild(gen2BracketRow);
+
+  // ===== GEN 3: All grandchildren in a row =====
+  const gen3Row = document.createElement('div');
+  gen3Row.className = 'gen-row';
+
+  // Nisar grandchildren grouped by parent, with spacers between groups
+  let nisarGroupCount = 0;
+  nisarChildren.forEach(m => {
+    const parentId = m.isMarriedIn ? m.spouseId : m.id;
+    const kids = gen3ByParent[parentId] || gen3ByParent[m.id];
+    if (kids && kids.length > 0) {
+      if (nisarGroupCount > 0) {
+        // Spacer between parent groups
+        const pgSpacer = document.createElement('div');
+        pgSpacer.className = 'parent-group-spacer';
+        pgSpacer.style.width = '6px';
+        gen3Row.appendChild(pgSpacer);
+      }
+      kids.forEach(kid => {
+        gen3Row.appendChild(createMemberNode(kid, 'gen-3'));
+      });
+      nisarGroupCount++;
+      // Remove from the map so we don't render duplicates
+      if (gen3ByParent[parentId]) delete gen3ByParent[parentId];
+      if (gen3ByParent[m.id]) delete gen3ByParent[m.id];
+    }
+  });
+
+  // Branch spacer
+  const gen3BranchSpacer = document.createElement('div');
+  gen3BranchSpacer.className = 'branch-spacer';
+  gen3BranchSpacer.style.width = '14px';
+  gen3Row.appendChild(gen3BranchSpacer);
+
+  // Chheda grandchildren grouped by parent
+  let chhedaGroupCount = 0;
+  chhedaChildren.forEach(m => {
+    const parentId = m.isMarriedIn ? m.spouseId : m.id;
+    const kids = gen3ByParent[parentId] || gen3ByParent[m.id];
+    if (kids && kids.length > 0) {
+      if (chhedaGroupCount > 0) {
+        const pgSpacer = document.createElement('div');
+        pgSpacer.className = 'parent-group-spacer';
+        pgSpacer.style.width = '6px';
+        gen3Row.appendChild(pgSpacer);
+      }
+      kids.forEach(kid => {
+        gen3Row.appendChild(createMemberNode(kid, 'gen-3'));
+      });
+      chhedaGroupCount++;
+      if (gen3ByParent[parentId]) delete gen3ByParent[parentId];
+      if (gen3ByParent[m.id]) delete gen3ByParent[m.id];
+    }
+  });
+
+  canvas.appendChild(gen3Row);
+
+  // Responsive scaling
+  function scaleCanvas() {
+    const wrapper = document.getElementById('portrait-wrapper');
+    const vw = window.innerWidth - 40;
+    const scale = Math.min(1, vw / 560);
+    wrapper.style.transform = `scale(${scale})`;
+    wrapper.style.transformOrigin = 'top center';
+  }
+  scaleCanvas();
+  window.addEventListener('resize', scaleCanvas);
+})();
+</script>
+
+<script>
+// === Image Export & WhatsApp Share ===
+
+// Toast notification
+function showToast(msg) {
+  let toast = document.querySelector('.toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Download helper
+function downloadImage(canvas, filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// Square export (1:1) — captures #tree-canvas only
+async function downloadSquare() {
+  const el = document.getElementById('tree-canvas');
+  const c = await html2canvas(el, { scale: 2, backgroundColor: '#fff8e1', useCORS: true });
+  downloadImage(c, `${FAMILY_DATA.familyName}-family-tree-square.png`);
+  showToast('Square image downloaded!');
+}
+
+// Portrait export (3:4) — captures full #portrait-wrapper
+async function downloadPortrait() {
+  const el = document.getElementById('portrait-wrapper');
+  // Reset any scaling for capture
+  const origTransform = el.style.transform;
+  el.style.transform = 'none';
+  const c = await html2canvas(el, { scale: 2, useCORS: true });
+  el.style.transform = origTransform;
+
+  // Fit into 3:4 ratio
+  const targetW = 1200, targetH = 1600;
+  const final = document.createElement('canvas');
+  final.width = targetW; final.height = targetH;
+  const ctx = final.getContext('2d');
+  ctx.fillStyle = '#fff8e1';
+  ctx.fillRect(0, 0, targetW, targetH);
+
+  const scaleF = Math.min(targetW / c.width, targetH / c.height);
+  const dw = c.width * scaleF;
+  const dh = c.height * scaleF;
+  ctx.drawImage(c, (targetW - dw) / 2, (targetH - dh) / 2, dw, dh);
+
+  downloadImage(final, `${FAMILY_DATA.familyName}-family-tree-portrait.png`);
+  showToast('Portrait image downloaded!');
+}
+
+// WhatsApp share — 3-tier
+async function shareWhatsApp() {
+  const el = document.getElementById('tree-canvas');
+  const c = await html2canvas(el, { scale: 2, backgroundColor: '#fff8e1', useCORS: true });
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'family-tree.png', { type: 'image/png' });
+  const msg = `Check out our ${FAMILY_DATA.familyName} family tree! Made on CommuTree.`;
+
+  // Tier 1: Web Share API with file
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: msg });
+      return;
+    } catch (e) { /* user cancelled or failed, fall through */ }
+  }
+
+  // Tier 2: Download + wa.me link
+  downloadImage(c, 'family-tree.png');
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, '_blank');
+  showToast('Image downloaded! Attach it in WhatsApp.');
+}
+</script>
+
+</body>
+</html>
